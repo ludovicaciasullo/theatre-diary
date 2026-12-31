@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Theatre Diary</title>
+<meta name="description" content="Theatre, comedy, ballet and dance seen since 2019.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fdfcfa;--ink:#191919;--mute:#5c5a57;--line:#d8d6d2;--tile:#f0efeb;--red:#871435;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--red)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{width:min(1208px,100% - 64px);margin:auto}
+.mono{font-family:var(--mono);color:var(--mute)}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.05em;line-height:1.1}
+h2{font-size:clamp(30px,3.4vw,43px)}
+h3{font-size:24px;letter-spacing:-.035em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;min-height:69px}
+.logo{border:1px solid var(--ink);border-radius:99px;padding:8px 15px;font:700 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:6px;align-self:stretch;align-items:center}
+nav button{height:44px;padding:0 13px;font:13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid transparent;white-space:nowrap}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.acts{margin-left:auto;display:flex;gap:8px}
+.btn{min-height:44px;border:1px solid var(--ink);border-radius:99px;padding:0 15px;font:14px var(--mono);white-space:nowrap;background:var(--bg)}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#6b0f29}
+.btn:disabled{opacity:.55;cursor:default}
+
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:52px 0 40px;border-bottom:1px solid var(--ink)}
+.eyebrow{font:14px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:14px}
+h1{font-size:clamp(46px,8vw,106px);letter-spacing:-.075em;line-height:1}
+.stats{display:flex;border-left:1px solid var(--ink);padding:0 32px 4px 22px;gap:clamp(24px,4.5vw,76px)}
+.stats strong{display:block;font-size:clamp(36px,4.6vw,62px);line-height:1;letter-spacing:-.06em}
+.stats span{display:block;margin-top:14px;font:12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+
+main{padding:26px 0 78px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.head .mono{font-size:13px}
+.tools{display:grid;grid-template-columns:1fr 180px 140px 142px 90px;gap:9px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.field{height:44px;border:1px solid var(--line);border-radius:4px;background:#fff;width:100%;padding:0 16px;font-size:14.5px}
+select.field{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23555' stroke-width='1.6'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.search{position:relative}
+.search svg{position:absolute;left:15px;top:14px;pointer-events:none}
+.search .field{padding-left:42px}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;height:44px;background:#fff}
+.seg button{flex:1;display:grid;place-items:center}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.years{display:flex;gap:6px;overflow-x:auto;padding:17px 0;margin:0 -4px;scrollbar-width:none}
+.years button{flex:none;height:44px;border-radius:99px;padding:0 13px;font:14px var(--mono);color:var(--mute)}
+.years small{font-size:12px;margin-left:5px}
+.years button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.years button[aria-pressed=true] small{font-weight:400}
+.count{display:flex;justify-content:space-between;align-items:center;margin:4px 0 26px;font-size:13px}
+.link{font:13px var(--mono);text-decoration:underline;text-underline-offset:4px;color:var(--mute);min-height:32px}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:38px clamp(14px,1.65vw,22px)}
+.card{display:flex;flex-direction:column;text-align:left;border-bottom:1px solid var(--line);padding-bottom:20px}
+.art{position:relative;display:block;aspect-ratio:4/5;background:var(--tile);overflow:hidden;width:100%}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.art img.full{object-fit:cover}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:9%;background:var(--red);color:#fff}
+.ph b{font-size:clamp(17px,1.9vw,26px);line-height:1.08;letter-spacing:-.04em;overflow-wrap:break-word}
+.ph i{font:normal 12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.kind{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#3f3d3b;margin-top:13px}
+.name{font-size:22px;font-weight:700;letter-spacing:-.04em;line-height:1.15;margin:6px 0 8px;overflow-wrap:break-word}
+.card:hover .name,.row:hover .name{color:var(--red);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.venue{font-size:14.5px;line-height:1.35}
+.date{font-size:14.5px;color:var(--mute);margin-top:5px}
+.score{font:700 14px var(--mono);color:var(--red);margin-top:auto;padding-top:9px}
+.list{border-top:1px solid var(--line)}
+.row{width:100%;display:grid;grid-template-columns:54px 1fr 200px 180px;gap:16px;align-items:center;text-align:left;border-bottom:1px solid var(--line);padding:13px 0}
+.row .kind,.row .date,.row .score{margin:0;padding:0}
+.row .name{margin:2px 0 3px}
+.row .venue{color:var(--mute)}
+.row .score{text-align:right}
+.row .ph b,.row .ph i{display:none}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;margin:0 0 46px}
+.two>div{border-bottom:1px solid var(--line);padding-bottom:28px}
+.two h3{margin-bottom:22px}
+.bar{display:grid;grid-template-columns:62px 1fr 44px;align-items:center;height:37px;font:14px var(--mono);color:var(--mute)}
+.bar>span{height:14px;background:#e5e2db;display:block}
+.bar>span>i{display:block;height:100%;background:var(--ink)}
+.bar b{text-align:right;color:var(--ink)}
+.kv{display:flex;justify-content:space-between;align-items:center;height:45px;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}
+.kv b{font:700 18px var(--mono)}
+.ov{border-top:1px solid var(--ink);padding-top:26px}
+
+footer{border-top:1px solid var(--ink);padding:26px 0 44px;font:12.5px/1.8 var(--mono);color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+
+.shade{position:fixed;inset:0;background:#1919197a;z-index:5}
+.panel{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:var(--bg);border-left:1px solid var(--ink);z-index:6;overflow-y:auto;padding:28px 30px 48px;overscroll-behavior:contain}
+.ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font:13px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#3f3d3b}
+.x{width:44px;height:44px;border:1px solid var(--ink);border-radius:50%;font:26px/1 Inter,sans-serif;background:var(--bg)}
+.top{display:grid;grid-template-columns:146px 1fr;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.top .art{border:1px solid var(--line);align-self:start}
+.top .kind{margin:0 0 8px}
+.top h2{font-size:clamp(26px,4vw,37px);overflow-wrap:break-word}
+.top p{margin:6px 0 0;color:var(--mute)}
+.top p.mono{font-size:14px}
+.big{font-size:39px;font-weight:700;letter-spacing:-.05em;color:var(--red);line-height:1;margin-top:20px}
+.big small{font-size:14px;font-weight:400;color:var(--mute);letter-spacing:-.03em}
+.sec{padding:20px 0 24px;border-bottom:1px solid var(--line)}
+.sec p{margin:12px 0 0;white-space:pre-wrap;overflow-wrap:break-word}
+.rev{font:19px/1.58 Fraunces,Georgia,serif}
+.lk{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;text-decoration:none;margin-top:4px}
+.lk:hover span:first-child{text-decoration:underline;text-underline-offset:3px}
+.lk span{overflow-wrap:break-word}.lk span:last-child{flex:none;font-size:13.5px;color:var(--mute)}
+.notes p{font:13px/1.55 var(--mono);color:var(--mute)}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+form label{display:block;font:13px var(--mono);margin-top:20px}
+form .field{margin-top:8px;font-size:16px}
+form textarea.field{height:auto;padding:12px 16px;line-height:1.5;resize:vertical}
+form input[type=file]{padding:9px 12px;font:14px Inter,sans-serif}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.msg{font:13px/1.5 var(--mono);color:var(--mute);margin:14px 0 0;min-height:1.5em}
+.msg.bad{color:var(--red);font-weight:700}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 22px;font:14px var(--mono);z-index:9;max-width:calc(100% - 32px)}
+
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero{display:block;padding-top:36px}.stats{margin-top:28px;border-left:0;padding:0}
+ .tools{grid-template-columns:1fr 1fr 1fr 90px}.search{grid-column:1/-1}
+ .two{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .wrap{width:calc(100% - 32px)}
+ header .wrap{flex-wrap:wrap;gap:10px;padding:12px 0 0}
+ nav{order:3;width:100%;align-self:auto}nav button{padding:0 8px}
+ .logo{padding:8px 12px;font-size:12px}.btn{padding:0 12px;font-size:13px}
+ .eyebrow{font-size:12px}
+ .grid{grid-template-columns:1fr 1fr;gap:28px 14px}
+ .name{font-size:18px}
+ .tools{grid-template-columns:1fr 1fr}.tools .field{font-size:16px;padding-left:12px}.search .field{padding-left:42px}
+ .row{grid-template-columns:48px 1fr auto;gap:4px 12px}.row .art{grid-row:1/3}.row .date{grid-column:2;grid-row:2}.row .score{grid-column:3;grid-row:1/3}
+ .panel{padding:18px 16px 40px;border:0}
+ .top{grid-template-columns:104px 1fr;gap:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#archive">Theatre Diary</a>
+  <nav aria-label="Main navigation"><button id="n-archive">Archive</button><button id="n-year">Year in theatre</button></nav>
+  <div class="acts"><button class="btn" id="csv">Export CSV</button><button class="btn red" id="add" hidden>+ Add show</button></div>
+</div></header>
+<div class="wrap hero">
+  <div><div class="eyebrow">Theatre, comedy, ballet and dance I’ve seen since 2019</div><h1>My theatre diary</h1></div>
+  <div class="stats" aria-label="Archive summary"><div><strong id="s-all">–</strong><span>Shows watched</span></div><div><strong id="s-com">–</strong><span>Comedy shows</span></div></div>
+</div>
+<main class="wrap">
+  <section id="v-archive">
+    <div class="head"><h2>All shows</h2><span class="mono" id="range"></span></div>
+    <div class="tools">
+      <div class="search"><svg width="16" height="16" fill="none" stroke="#333" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg><input class="field" id="q" type="search" aria-label="Search shows" placeholder="Search a show, theatre, review…"></div>
+      <select class="field" id="f-type" aria-label="Show type"></select>
+      <select class="field" id="f-rate" aria-label="Rating"><option value="">All ratings</option><option value="any">With rating</option><option value="100">100 / 100</option></select>
+      <select class="field" id="f-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="top">Highest rated</option><option value="az">Title A–Z</option></select>
+      <div class="seg" aria-label="View layout">
+        <button id="g" aria-label="Grid view"><svg width="16" height="16" fill="currentColor"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></button>
+        <button id="l" aria-label="List view"><svg width="16" height="16" stroke="currentColor" stroke-width="1.6"><path d="M1 3h14M1 8h14M1 13h14"/></svg></button>
+      </div>
+    </div>
+    <div class="years" id="years"></div>
+    <div class="count"><span class="mono" id="count" aria-live="polite">Loading shows…</span><button class="link" id="reset">Reset filters</button></div>
+    <div id="shows"></div>
+  </section>
+  <section id="v-year" hidden>
+    <div class="head"><h2>Year in theatre</h2></div>
+    <div class="two"><div><h3>Shows by year</h3><div id="by-year"></div></div><div><h3>What you’ve watched</h3><div id="by-type"></div></div></div>
+    <div class="ov"><div class="head"><h2>Standing ovations</h2><span class="mono">Your perfect scores</span></div><div class="grid" id="ov"></div></div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Personal archive · Reconstructed from Show-Score, Gmail &amp; Google Calendar.</span><span><a href="https://www.show-score.com/member/ludovica-5159">Show-Score profile</a> · <button class="link" id="owner" style="font-size:inherit;min-height:0">Owner sign-in</button></span></div></footer>
+<div class="shade" id="shade" hidden></div>
+<div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Show details" tabindex="-1" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TYPES=['Play','Musical','Comedy','Opera','Ballet','Dance','Solo / performance','Play / reading','Virtual theatre','Other'];
+const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const fmt=d=>{const [y,m,n]=String(d||'').split('-');return n?`${MON[m-1]} ${+n}, ${y}`:''};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+/* Where the diary is kept. Change these if the repository is renamed or moved. */
+const REPO={owner:'ludovicaciasullo',name:'theatre-diary',branch:'main'};
+const API=`https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
+const KEY='theatre-diary-key';
+let shows=[],token='',fresh={};
+try{token=localStorage.getItem(KEY)||''}catch{}
+let f={q:'',type:'',rate:'',sort:'new',year:'',view:'grid'},lastFocus=null,openForm=null;
+try{if(localStorage.getItem('diary-view')==='list')f.view='list'}catch{}
+
+/* ---------- data: everything lives in shows.json in the repository ---------- */
+const valid=a=>a.filter(s=>s&&s.id&&s.title&&/^\d{4}-\d\d-\d\d$/.test(s.date));
+const enc=t=>{const b=new TextEncoder().encode(t);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={},key=token){
+  let r;try{r=await fetch(API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28'}})}
+  catch{throw Object.assign(new Error('GitHub could not be reached. Check your connection.'),{status:0})}
+  if(!r.ok)throw Object.assign(new Error({401:'GitHub did not accept your key. It may have expired; sign in again with a new one.',403:'Your key is not allowed to do this. It needs “Contents: Read and write” for this repository.',404:'GitHub cannot find the diary with this key. Check that the key covers this repository.',409:'Someone else saved at the same moment.'}[r.status]||'GitHub answered with error '+r.status+'.'),{status:r.status});
+  return r.json();
+}
+async function pull(key){const f=await gh('/contents/shows.json?ref='+REPO.branch,{},key);return {sha:f.sha,list:JSON.parse(dec(f.content))}}
+async function commit(message,change){
+  for(let n=0;;n++){
+    const {sha,list}=await pull(),next=change(list).sort(newest);
+    const text='[\n'+next.map(s=>JSON.stringify(s)).join(',\n')+'\n]\n';
+    try{await gh('/contents/shows.json',{method:'PUT',body:JSON.stringify({message,sha,branch:REPO.branch,content:enc(text)})});shows=valid(next);return}
+    catch(e){if(e.status!==409||n>2)throw e}
+  }
+}
+const picSrc=s=>/^img\/[\w-]+\.jpg$/.test(s.img||'')?(fresh[s.img]||s.img):'';
+const art=s=>{const p=picSrc(s);return `<span class="art">${p?`<img loading="lazy" class="${/^img\/s\d{3}\.jpg$/.test(p)?'full':''}" src="${esc(p)}" alt="${esc(s.title+(s.art?' — '+s.art:''))}">`:`<span class="ph"><b>${esc(s.title)}</b><i>${esc(s.type)}</i></span>`}</span>`};
+const links=s=>(Array.isArray(s.links)?s.links:[]).filter(l=>/^https?:\/\//.test(l?.url||''));
+const has=s=>typeof s.score==='number';
+const star=s=>has(s)?`<span class="score">★ ${s.score}/100</span>`:'';
+const card=s=>`<button class="card" data-id="${esc(s.id)}" aria-label="Details for ${esc(s.title)}">${art(s)}<span class="kind">${esc(s.type)}</span><span class="name">${esc(s.title)}</span><span class="venue">${esc(s.venue)}</span><span class="date">${fmt(s.date)}</span>${star(s)}</button>`;
+const row=s=>`<button class="row" data-id="${esc(s.id)}" aria-label="Details for ${esc(s.title)}">${art(s)}<span><span class="kind">${esc(s.type)}</span><span class="name" style="display:block">${esc(s.title)}</span><span class="venue">${esc(s.venue)}</span></span><span class="date">${fmt(s.date)}</span>${star(s)||'<span></span>'}</button>`;
+const newest=(a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id);
+const tally=k=>shows.reduce((o,s)=>(o[k(s)]=(o[k(s)]||0)+1,o),{});
+
+function render(){
+  const yrs=tally(s=>s.date.slice(0,4)),ys=Object.keys(yrs).sort(),types=tally(s=>s.type);
+  $('s-all').textContent=shows.length; $('s-com').textContent=types.Comedy||0;
+  $('range').textContent=ys.length?`${ys[0]}–${ys.at(-1)}`:'';
+  if(f.year&&!yrs[f.year])f.year=''; if(f.type&&!types[f.type])f.type='';
+  $('f-type').innerHTML='<option value="">All types</option>'+Object.keys(types).sort().map(t=>`<option>${esc(t)}</option>`).join('');
+  $('f-type').value=f.type; $('f-rate').value=f.rate; $('f-sort').value=f.sort; if($('q').value!==f.q)$('q').value=f.q;
+  $('years').innerHTML=[['','All years',shows.length],...ys.map(y=>[y,y,yrs[y]])].map(([v,t,n])=>`<button data-y="${v}" aria-pressed="${f.year===v}">${t}<small>${n}</small></button>`).join('');
+  $('g').setAttribute('aria-pressed',f.view==='grid'); $('l').setAttribute('aria-pressed',f.view==='list');
+  const q=f.q.trim().toLowerCase();
+  const out=shows.filter(s=>(!f.year||s.date.startsWith(f.year))&&(!f.type||s.type===f.type)&&(!f.rate||(f.rate==='any'?has(s):s.score===100))&&(!q||`${s.title} ${s.venue} ${s.type} ${s.review||''} ${s.note||''}`.toLowerCase().includes(q)))
+    .sort({new:newest,old:(a,b)=>-newest(a,b),top:(a,b)=>(b.score??-1)-(a.score??-1)||newest(a,b),az:(a,b)=>a.title.localeCompare(b.title)||newest(a,b)}[f.sort]);
+  $('count').textContent=`${out.length} show${out.length===1?'':'s'}`;
+  $('shows').innerHTML=out.length?`<div class="${f.view}">${out.map(f.view==='grid'?card:row).join('')}</div>`:'<div class="empty">No shows match. Try a different search or reset the filters.</div>';
+  const mx=Math.max(1,...Object.values(yrs));
+  $('by-year').innerHTML=ys.map(y=>`<div class="bar">${y}<span><i style="width:${yrs[y]/mx*100}%"></i></span><b>${yrs[y]}</b></div>`).join('');
+  $('by-type').innerHTML=Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div class="kv">${esc(t)}<b>${n}</b></div>`).join('');
+  $('ov').innerHTML=shows.filter(s=>s.score===100).sort(newest).map(card).join('');
+}
+function route(){
+  const y=location.hash==='#year';
+  $('v-year').hidden=!y; $('v-archive').hidden=y;
+  $('n-year').toggleAttribute('aria-current',false); $('n-archive').toggleAttribute('aria-current',false);
+  $(y?'n-year':'n-archive').setAttribute('aria-current','page');
+}
+function perms(){$('add').hidden=!token;$('owner').textContent=token?'Signed in · Sign out':'Owner sign-in'}
+let tt; const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
+
+/* ---------- side panel ---------- */
+function show(html){
+  if($('panel').hidden)lastFocus=document.activeElement?.dataset?.id||null;
+  $('panel').innerHTML=html; $('panel').hidden=$('shade').hidden=false; document.body.classList.add('lock');
+  $('panel').scrollTop=0; $('panel').querySelector('.x').focus();
+}
+function close(){
+  $('panel').hidden=$('shade').hidden=true; document.body.classList.remove('lock'); openForm=null;
+  if(lastFocus)document.querySelector(`main section:not([hidden]) [data-id="${CSS.escape(lastFocus)}"]`)?.focus();
+}
+const bar=t=>`<div class="ptop"><span>${t}</span><button class="x" data-act="close" aria-label="Close">×</button></div>`;
+function details(id){
+  const s=shows.find(x=>x.id===id); if(!s)return;
+  openForm=null;
+  show(bar('My theatre diary')+`<div class="top">${art(s)}<div><div class="kind">${esc(s.type)}</div><h2>${esc(s.title)}</h2><p>${esc(s.venue)}</p><p>${fmt(s.date)}</p>${s.art?`<p class="mono">${esc(s.art)}</p>`:''}${has(s)?`<div class="big">${s.score} <small>/ 100 · my score</small></div>`:''}</div></div>`
+   +(s.review?`<div class="sec"><h3>My review</h3><p class="rev">${esc(s.review)}</p></div>`:'')
+   +(s.note||links(s).length?`<div class="sec notes"><h3>Production &amp; date</h3>${String(s.note||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${links(s).map(l=>`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span><span>${esc(l.source)} ↗</span></a>`).join('')}</div>`:'')
+   +(token?`<div class="pbtns" id="pb"><button class="btn" data-act="edit" data-i="${esc(id)}">Edit</button><button class="btn" data-act="ask" data-i="${esc(id)}">Remove</button></div>`:''));
+}
+function form(id,vals){
+  const s=vals||shows.find(x=>x.id===id)||{title:'',date:today(),type:'Play',venue:'',score:null,review:''};
+  const types=TYPES.includes(s.type)?TYPES:[...TYPES,s.type];
+  openForm={id:id||null,busy:false};
+  show(bar(id?'Edit performance':'Add a performance')+`<h2>${id?'Edit your memory.':'A new memory.'}</h2>
+  <form id="sf"><label>Title<input class="field" id="e-title" required value="${esc(s.title)}"></label>
+  <div class="pair"><label>Date<input class="field" id="e-date" type="date" required value="${esc(s.date)}"></label><label>Type<select class="field" id="e-type">${types.map(t=>`<option${t===s.type?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
+  <label>Venue<input class="field" id="e-venue" value="${esc(s.venue)}"></label>
+  <label>Score (0–100, optional)<input class="field" id="e-score" type="number" min="0" max="100" step="1" value="${s.score??''}"></label>
+  <label>Review or notes<textarea class="field" id="e-review" rows="5">${esc(s.review)}</textarea></label>
+  <label>Production notes (optional)<textarea class="field" id="e-note" rows="3">${esc(s.note)}</textarea></label>
+  <label>Links (optional, one per line)<textarea class="field" id="e-links" rows="3" placeholder="Programme | Joyce Theater | https://…">${esc(vals?.linkText??linkText(s))}</textarea></label>
+  <label>Poster or photo (optional)<input class="field" id="e-pic" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+  <p class="msg" id="e-msg" role="status">${id?'':'Saved shows appear on the public site within a minute or two.'}</p>
+  <div class="pbtns"><button class="btn red" id="e-save">Save show</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`);
+}
+const say=(id,t,bad)=>{const e=$(id);if(e){e.textContent=t;e.classList.toggle('bad',!!bad)}};
+const plain=s=>{const o={};for(const k of ['title','type','venue','date','score','review','img','art','note'])o[k]=s[k]??(k==='score'?null:'');o.links=links(s).map(l=>({label:String(l.label||'Link'),source:String(l.source||'Link'),url:l.url}));return o};
+const linkText=s=>links(s).map(l=>`${l.label} | ${l.source} | ${l.url}`).join('\n');
+const readLinks=t=>t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const u=x.match(/https?:\/\/\S+/)?.[0];if(!u)throw new Error('Each link needs an address that starts with https://');let host='Link';try{host=new URL(u).hostname.replace(/^www\./,'')}catch{}const [a,b]=x.replace(u,'').split('|').map(y=>y.trim());return {label:a||host,source:b||host,url:u}});
+
+async function shrink(file){
+  const im=await createImageBitmap(file),k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('This image could not be read.')),'image/jpeg',.88));
+}
+async function save(){
+  const me=openForm; if(!me||me.busy)return;
+  const old=me.id?shows.find(s=>s.id===me.id):null;
+  const raw=$('e-score').value.trim(),score=raw===''?null:Number(raw);
+  if(!$('e-title').value.trim())return say('e-msg','Add a title first.',1);
+  if(score!==null&&!(Number.isInteger(score)&&score>=0&&score<=100))return say('e-msg','The score must be a whole number from 0 to 100.',1);
+  let lk;try{lk=readLinks($('e-links').value)}catch(e){return say('e-msg',e.message,1)}
+  const doc=plain({...(old||{}),title:$('e-title').value.trim(),date:$('e-date').value,type:$('e-type').value,venue:$('e-venue').value.trim(),score,review:$('e-review').value.trim(),note:$('e-note').value.trim(),links:lk});
+  const pic=$('e-pic')?.files[0];
+  me.busy=true;$('e-save').disabled=true;say('e-msg',pic?'Uploading the picture…':'Saving…');
+  try{
+    const id=me.id||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(pic){
+      const b=await shrink(pic),path=`img/${id}-${Date.now().toString(36)}.jpg`;
+      const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('This image could not be read.'));r.readAsDataURL(b)});
+      await gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Add picture: '+doc.title,branch:REPO.branch,content:data})});
+      fresh[path]=URL.createObjectURL(b);doc.img=path;doc.art='My picture';say('e-msg','Saving…');
+    }
+    await commit((me.id?'Edit: ':'Add: ')+doc.title,l=>[...l.filter(s=>s.id!==id),{id,...doc}]);
+    render();
+    if(openForm===me){lastFocus=id;close()}
+    toast('Saved. The public site updates in a minute or two.');
+  }catch(e){me.busy=false;if(openForm===me){$('e-save').disabled=false;say('e-msg','Not saved: '+(e?.message||'something went wrong')+' Your text is still here, so you can try again.',1)}}
+}
+async function remove(id,btn){
+  btn.disabled=true;
+  try{await commit('Remove: '+(shows.find(s=>s.id===id)?.title||id),l=>l.filter(s=>s.id!==id));render();lastFocus=null;close();toast('Removed from your diary')}
+  catch(e){btn.disabled=false;toast('Not removed: '+(e?.message||'something went wrong'))}
+}
+function signIn(){
+  openForm={key:true};
+  show(bar('Owner sign-in')+`<h2>Edit your diary.</h2><p>Paste your GitHub key to add, edit and remove shows from this browser. It stays in this browser and is sent only to GitHub. Don’t do this on a shared computer.</p>
+  <form id="kf"><label>GitHub key<input class="field" id="k-key" type="password" autocomplete="off" required></label><p class="msg" id="k-msg" role="status"></p><div class="pbtns"><button class="btn red" id="k-go">Sign in</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`);
+}
+async function useKey(){
+  const k=$('k-key').value.trim();$('k-go').disabled=true;say('k-msg','Checking with GitHub…');
+  try{const p=await pull(k);token=k;try{localStorage.setItem(KEY,k)}catch{}shows=valid(p.list);perms();render();close();toast('Signed in. You can now edit your diary.')}
+  catch(e){if($('k-go')){$('k-go').disabled=false;say('k-msg',e.message,1)}}
+}
+function csv(){
+  const c=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
+  const t='\ufeff'+[['Title','Date','Type','Venue','Score','Review','Notes','Links'],...[...shows].sort(newest).map(s=>[s.title,s.date,s.type,s.venue,s.score,s.review,s.note,linkText(s)])].map(r=>r.map(c).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='theatre-diary.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ---------- events ---------- */
+$('n-archive').onclick=()=>{location.hash='archive';route()};$('n-year').onclick=()=>{location.hash='year';route()};
+addEventListener('hashchange',route);
+$('q').oninput=e=>{f.q=e.target.value;render()};
+$('f-type').onchange=e=>{f.type=e.target.value;render()};$('f-rate').onchange=e=>{f.rate=e.target.value;render()};$('f-sort').onchange=e=>{f.sort=e.target.value;render()};
+const view=v=>{f.view=v;try{localStorage.setItem('diary-view',v)}catch{}render()};
+$('g').onclick=()=>view('grid');$('l').onclick=()=>view('list');
+$('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){f.year=b.dataset.y;render();document.querySelector(`[data-y="${f.year}"]`).focus()}};
+$('reset').onclick=()=>{f={...f,q:'',type:'',rate:'',sort:'new',year:''};render()};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)details(b.dataset.id)});
+$('add').onclick=()=>form();$('csv').onclick=csv;$('owner').onclick=()=>{if(!token)return signIn();token='';try{localStorage.removeItem(KEY)}catch{}perms();toast('Signed out of this browser')};$('shade').onclick=()=>{if(!openForm)close()};
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=b.dataset.i;
+  if(a==='close')close();if(a==='edit')form(i);if(a==='remove')remove(i,b);if(a==='back')details(i);
+  if(a==='ask'){$('pb').innerHTML=`<span>Remove this show?</span><button class="btn red" data-act="remove" data-i="${esc(i)}">Yes, remove</button><button class="btn" data-act="back" data-i="${esc(i)}">Keep it</button>`;$('pb').querySelector('button').focus()}});
+$('panel').addEventListener('submit',e=>{e.preventDefault();e.target.id==='kf'?useKey():save()});
+addEventListener('keydown',e=>{if($('panel').hidden)return;if(e.key==='Escape')close();
+  if(e.key==='Tab'){const a=[...$('panel').querySelectorAll('button,input,select,textarea,a')].filter(x=>!x.disabled),x=document.activeElement;if(e.shiftKey&&(x===a[0]||x===$('panel'))){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&x===a.at(-1)){e.preventDefault();a[0].focus()}}});
+
+/* ---------- start ---------- */
+(async()=>{
+  route();perms();
+  try{shows=valid(await (await fetch('shows.json',{cache:'no-cache'})).json());render()}catch{$('count').textContent='The shows didn’t load. Reload the page to try again.'}
+  if(token)try{shows=valid((await pull()).list);render()}catch(e){toast(e.message)}
+})();
+}
+</script>
+</body>
+</html>

@@ -158,7 +158,7 @@ form input[type=file]{padding:9px 12px;font:14px Inter,sans-serif}
 <header><div class="wrap">
   <a class="logo" href="#archive">Theatre Diary</a>
   <nav aria-label="Main navigation"><button id="n-archive">Archive</button><button id="n-year">Year in theatre</button></nav>
-  <div class="acts"><button class="btn" id="csv">Export CSV</button><button class="btn red" id="add" hidden>+ Add show</button></div>
+  <div class="acts"><button class="btn" id="csv">Export CSV</button><button class="btn red" id="add">+ Add show</button></div>
 </div></header>
 <div class="wrap hero">
   <div><div class="eyebrow">Theatre, comedy, ballet and dance I’ve seen since 2019</div><h1>My theatre diary</h1></div>
@@ -229,8 +229,14 @@ async function commit(message,change){
   }
 }
 const picSrc=s=>/^img\/[\w-]+\.jpg$/.test(s.img||'')?(fresh[s.img]||s.img):'';
-const art=s=>{const p=picSrc(s);return `<span class="art">${p?`<img loading="lazy" class="${/^img\/s\d{3}\.jpg$/.test(p)?'full':''}" src="${esc(p)}" alt="${esc(s.title+(s.art?' — '+s.art:''))}">`:`<span class="ph"><b>${esc(s.title)}</b><i>${esc(s.type)}</i></span>`}</span>`};
+const art=s=>{const p=picSrc(s);return `<span class="art">${p?`<img loading="lazy" class="${/^img\/s\d{3}\.jpg$/.test(p)?'full':''}" src="${esc(p)}" alt="${esc(s.title)}">`:`<span class="ph"><b>${esc(s.title)}</b><i>${esc(s.type)}</i></span>`}</span>`};
 const links=s=>(Array.isArray(s.links)?s.links:[]).filter(l=>/^https?:\/\//.test(l?.url||''));
+const PROG='Digital program',ARCH='Production archive';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
+const search=(s,what)=>'https://www.google.com/search?q='+encodeURIComponent(`"${s.title}" ${s.venue||''} ${s.date.slice(0,4)} ${what}`);
+/* Every show gets both links: the saved one if there is one, otherwise a search for it. */
+const allLinks=s=>{const l=links(s),f=n=>l.find(x=>x.label===n);
+  return [...l.filter(x=>x.label==='Show-Score review'),f(PROG)||{label:PROG,url:search(s,'program playbill'),find:1},f(ARCH)||{label:ARCH,url:search(s,'production'),find:1},...l.filter(x=>!['Show-Score review',PROG,ARCH].includes(x.label))]};
 const has=s=>typeof s.score==='number';
 const star=s=>has(s)?`<span class="score">★ ${s.score}/100</span>`:'';
 const card=s=>`<button class="card" data-id="${esc(s.id)}" aria-label="Details for ${esc(s.title)}">${art(s)}<span class="kind">${esc(s.type)}</span><span class="name">${esc(s.title)}</span><span class="venue">${esc(s.venue)}</span><span class="date">${fmt(s.date)}</span>${star(s)}</button>`;
@@ -263,7 +269,7 @@ function route(){
   $('n-year').toggleAttribute('aria-current',false); $('n-archive').toggleAttribute('aria-current',false);
   $(y?'n-year':'n-archive').setAttribute('aria-current','page');
 }
-function perms(){$('add').hidden=!token;$('owner').textContent=token?'Signed in · Sign out':'Owner sign-in'}
+function perms(){$('owner').textContent=token?'Signed in · Sign out':'Owner sign-in'}
 let tt; const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
 
 /* ---------- side panel ---------- */
@@ -280,31 +286,33 @@ const bar=t=>`<div class="ptop"><span>${t}</span><button class="x" data-act="clo
 function details(id){
   const s=shows.find(x=>x.id===id); if(!s)return;
   openForm=null;
-  show(bar('My theatre diary')+`<div class="top">${art(s)}<div><div class="kind">${esc(s.type)}</div><h2>${esc(s.title)}</h2><p>${esc(s.venue)}</p><p>${fmt(s.date)}</p>${s.art?`<p class="mono">${esc(s.art)}</p>`:''}${has(s)?`<div class="big">${s.score} <small>/ 100 · my score</small></div>`:''}</div></div>`
+  show(bar('My theatre diary')+`<div class="top">${art(s)}<div><div class="kind">${esc(s.type)}</div><h2>${esc(s.title)}</h2><p>${esc(s.venue)}</p><p>${fmt(s.date)}</p>${has(s)?`<div class="big">${s.score} <small>/ 100 · my score</small></div>`:''}</div></div>`
    +(s.review?`<div class="sec"><h3>My review</h3><p class="rev">${esc(s.review)}</p></div>`:'')
-   +(s.note||links(s).length?`<div class="sec notes"><h3>Production &amp; date</h3>${String(s.note||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${links(s).map(l=>`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span><span>${esc(l.source)} ↗</span></a>`).join('')}</div>`:'')
-   +(token?`<div class="pbtns" id="pb"><button class="btn" data-act="edit" data-i="${esc(id)}">Edit</button><button class="btn" data-act="ask" data-i="${esc(id)}">Remove</button></div>`:''));
+   +`<div class="sec notes"><h3>Production</h3>${String(s.note||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${allLinks(s).map(l=>`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span><span>${l.find?'Search':esc(host(l.url))} ↗</span></a>`).join('')}</div>`
+   +`<div class="pbtns" id="pb"><button class="btn red" data-act="review" data-i="${esc(id)}">${s.review||has(s)?'Edit review':'+ Add review'}</button><button class="btn" data-act="edit" data-i="${esc(id)}">Edit details</button><button class="btn" data-act="ask" data-i="${esc(id)}">Remove</button></div>`);
 }
 function form(id,vals){
   const s=vals||shows.find(x=>x.id===id)||{title:'',date:today(),type:'Play',venue:'',score:null,review:''};
   const types=TYPES.includes(s.type)?TYPES:[...TYPES,s.type];
   openForm={id:id||null,busy:false};
   show(bar(id?'Edit performance':'Add a performance')+`<h2>${id?'Edit your memory.':'A new memory.'}</h2>
-  <form id="sf"><label>Title<input class="field" id="e-title" required value="${esc(s.title)}"></label>
+  <form id="sf" novalidate><label>Title<input class="field" id="e-title" required value="${esc(s.title)}"></label>
   <div class="pair"><label>Date<input class="field" id="e-date" type="date" required value="${esc(s.date)}"></label><label>Type<select class="field" id="e-type">${types.map(t=>`<option${t===s.type?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
   <label>Venue<input class="field" id="e-venue" value="${esc(s.venue)}"></label>
   <label>Score (0–100, optional)<input class="field" id="e-score" type="number" min="0" max="100" step="1" value="${s.score??''}"></label>
   <label>Review or notes<textarea class="field" id="e-review" rows="5">${esc(s.review)}</textarea></label>
   <label>Production notes (optional)<textarea class="field" id="e-note" rows="3">${esc(s.note)}</textarea></label>
-  <label>Links (optional, one per line)<textarea class="field" id="e-links" rows="3" placeholder="Programme | Joyce Theater | https://…">${esc(vals?.linkText??linkText(s))}</textarea></label>
+  <label>Digital program link (optional)<input class="field" id="e-prog" type="url" placeholder="https://…" value="${esc(links(s).find(l=>l.label===PROG)?.url)}"></label>
+  <label>Production archive link (optional)<input class="field" id="e-arch" type="url" placeholder="https://…" value="${esc(links(s).find(l=>l.label===ARCH)?.url)}"></label>
   <label>Poster or photo (optional)<input class="field" id="e-pic" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
   <p class="msg" id="e-msg" role="status">${id?'':'Saved shows appear on the public site within a minute or two.'}</p>
   <div class="pbtns"><button class="btn red" id="e-save">Save show</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`);
 }
 const say=(id,t,bad)=>{const e=$(id);if(e){e.textContent=t;e.classList.toggle('bad',!!bad)}};
-const plain=s=>{const o={};for(const k of ['title','type','venue','date','score','review','img','art','note'])o[k]=s[k]??(k==='score'?null:'');o.links=links(s).map(l=>({label:String(l.label||'Link'),source:String(l.source||'Link'),url:l.url}));return o};
-const linkText=s=>links(s).map(l=>`${l.label} | ${l.source} | ${l.url}`).join('\n');
-const readLinks=t=>t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const u=x.match(/https?:\/\/\S+/)?.[0];if(!u)throw new Error('Each link needs an address that starts with https://');let host='Link';try{host=new URL(u).hostname.replace(/^www\./,'')}catch{}const [a,b]=x.replace(u,'').split('|').map(y=>y.trim());return {label:a||host,source:b||host,url:u}});
+const plain=s=>{const o={};for(const k of ['title','type','venue','date','score','review','img','note'])o[k]=s[k]??(k==='score'?null:'');o.links=links(s).map(l=>({label:String(l.label||'Link'),url:l.url}));return o};
+const linkText=s=>links(s).map(l=>`${l.label}: ${l.url}`).join('\n');
+const urlOf=(id,name)=>{const v=$(id).value.trim();if(v&&!/^https?:\/\/\S+\.\S+$/.test(v))throw new Error(`The ${name} link should start with https://`);return v};
+
 
 async function shrink(file){
   const im=await createImageBitmap(file),k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
@@ -318,7 +326,8 @@ async function save(){
   const raw=$('e-score').value.trim(),score=raw===''?null:Number(raw);
   if(!$('e-title').value.trim())return say('e-msg','Add a title first.',1);
   if(score!==null&&!(Number.isInteger(score)&&score>=0&&score<=100))return say('e-msg','The score must be a whole number from 0 to 100.',1);
-  let lk;try{lk=readLinks($('e-links').value)}catch(e){return say('e-msg',e.message,1)}
+  let lk;try{const p=urlOf('e-prog','digital program'),a=urlOf('e-arch','production archive');
+    lk=[...(old?links(old):[]).filter(l=>l.label!==PROG&&l.label!==ARCH),...(p?[{label:PROG,url:p}]:[]),...(a?[{label:ARCH,url:a}]:[])]}catch(e){return say('e-msg',e.message,1)}
   const doc=plain({...(old||{}),title:$('e-title').value.trim(),date:$('e-date').value,type:$('e-type').value,venue:$('e-venue').value.trim(),score,review:$('e-review').value.trim(),note:$('e-note').value.trim(),links:lk});
   const pic=$('e-pic')?.files[0];
   me.busy=true;$('e-save').disabled=true;say('e-msg',pic?'Uploading the picture…':'Saving…');
@@ -328,7 +337,7 @@ async function save(){
       const b=await shrink(pic),path=`img/${id}-${Date.now().toString(36)}.jpg`;
       const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('This image could not be read.'));r.readAsDataURL(b)});
       await gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Add picture: '+doc.title,branch:REPO.branch,content:data})});
-      fresh[path]=URL.createObjectURL(b);doc.img=path;doc.art='My picture';say('e-msg','Saving…');
+      fresh[path]=URL.createObjectURL(b);doc.img=path;say('e-msg','Saving…');
     }
     await commit((me.id?'Edit: ':'Add: ')+doc.title,l=>[...l.filter(s=>s.id!==id),{id,...doc}]);
     render();
@@ -336,19 +345,34 @@ async function save(){
     toast('Saved. The public site updates in a minute or two.');
   }catch(e){me.busy=false;if(openForm===me){$('e-save').disabled=false;say('e-msg','Not saved: '+(e?.message||'something went wrong')+' Your text is still here, so you can try again.',1)}}
 }
+function reviewForm(id){
+  const s=shows.find(x=>x.id===id);if(!s)return;openForm={id,busy:false};
+  show(bar('My review')+`<h2>${esc(s.title)}</h2><p class="mono" style="font-size:14px">${esc(s.venue)} · ${fmt(s.date)}</p>
+  <form id="rf" novalidate><label>Score (0–100, optional)<input class="field" id="r-score" type="number" min="0" max="100" step="1" value="${s.score??''}"></label>
+  <label>Review<textarea class="field" id="r-text" rows="9">${esc(s.review)}</textarea></label>
+  <p class="msg" id="r-msg" role="status"></p><div class="pbtns"><button class="btn red" id="r-save">Save review</button><button type="button" class="btn" data-act="back" data-i="${esc(id)}">Cancel</button></div></form>`);
+}
+async function saveReview(){
+  const me=openForm;if(!me||me.busy)return;const raw=$('r-score').value.trim(),score=raw===''?null:Number(raw),review=$('r-text').value.trim();
+  if(score!==null&&!(Number.isInteger(score)&&score>=0&&score<=100))return say('r-msg','The score must be a whole number from 0 to 100.',1);
+  me.busy=true;$('r-save').disabled=true;say('r-msg','Saving…');
+  try{await commit('Review: '+(shows.find(s=>s.id===me.id)?.title||me.id),l=>l.map(s=>s.id===me.id?{...s,score,review}:s));render();if(openForm===me)details(me.id);toast('Review saved. The public site updates in a minute or two.')}
+  catch(e){me.busy=false;if(openForm===me){$('r-save').disabled=false;say('r-msg','Not saved: '+e.message+' Your text is still here, so you can try again.',1)}}
+}
 async function remove(id,btn){
   btn.disabled=true;
   try{await commit('Remove: '+(shows.find(s=>s.id===id)?.title||id),l=>l.filter(s=>s.id!==id));render();lastFocus=null;close();toast('Removed from your diary')}
   catch(e){btn.disabled=false;toast('Not removed: '+(e?.message||'something went wrong'))}
 }
-function signIn(){
-  openForm={key:true};
-  show(bar('Owner sign-in')+`<h2>Edit your diary.</h2><p>Paste your GitHub key to add, edit and remove shows from this browser. It stays in this browser and is sent only to GitHub. Don’t do this on a shared computer.</p>
+const owner=go=>token?go():signIn(go);
+function signIn(then){
+  openForm={key:true,then};
+  show(bar('Owner sign-in')+`<h2>Edit your diary.</h2><p>Only Ludovica can add or change shows.</p><p>Paste your GitHub key to add, edit and remove shows from this browser. It stays in this browser and is sent only to GitHub. Don’t do this on a shared computer.</p>
   <form id="kf"><label>GitHub key<input class="field" id="k-key" type="password" autocomplete="off" required></label><p class="msg" id="k-msg" role="status"></p><div class="pbtns"><button class="btn red" id="k-go">Sign in</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`);
 }
 async function useKey(){
   const k=$('k-key').value.trim();$('k-go').disabled=true;say('k-msg','Checking with GitHub…');
-  try{const p=await pull(k);token=k;try{localStorage.setItem(KEY,k)}catch{}shows=valid(p.list);perms();render();close();toast('Signed in. You can now edit your diary.')}
+  try{const p=await pull(k);token=k;try{localStorage.setItem(KEY,k)}catch{}shows=valid(p.list);const go=openForm?.then;perms();render();go?go():close();toast('Signed in on this browser')}
   catch(e){if($('k-go')){$('k-go').disabled=false;say('k-msg',e.message,1)}}
 }
 function csv(){
@@ -367,11 +391,11 @@ $('g').onclick=()=>view('grid');$('l').onclick=()=>view('list');
 $('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){f.year=b.dataset.y;render();document.querySelector(`[data-y="${f.year}"]`).focus()}};
 $('reset').onclick=()=>{f={...f,q:'',type:'',rate:'',sort:'new',year:''};render()};
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)details(b.dataset.id)});
-$('add').onclick=()=>form();$('csv').onclick=csv;$('owner').onclick=()=>{if(!token)return signIn();token='';try{localStorage.removeItem(KEY)}catch{}perms();toast('Signed out of this browser')};$('shade').onclick=()=>{if(!openForm)close()};
+$('add').onclick=()=>owner(()=>form());$('csv').onclick=csv;$('owner').onclick=()=>{if(!token)return signIn();token='';try{localStorage.removeItem(KEY)}catch{}perms();toast('Signed out of this browser')};$('shade').onclick=()=>{if(!openForm)close()};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=b.dataset.i;
-  if(a==='close')close();if(a==='edit')form(i);if(a==='remove')remove(i,b);if(a==='back')details(i);
-  if(a==='ask'){$('pb').innerHTML=`<span>Remove this show?</span><button class="btn red" data-act="remove" data-i="${esc(i)}">Yes, remove</button><button class="btn" data-act="back" data-i="${esc(i)}">Keep it</button>`;$('pb').querySelector('button').focus()}});
-$('panel').addEventListener('submit',e=>{e.preventDefault();e.target.id==='kf'?useKey():save()});
+  if(a==='close')close();if(a==='edit')owner(()=>form(i));if(a==='review')owner(()=>reviewForm(i));if(a==='remove')remove(i,b);if(a==='back')details(i);
+  if(a==='ask'&&!token)signIn(()=>details(i));else if(a==='ask'){$('pb').innerHTML=`<span>Remove this show?</span><button class="btn red" data-act="remove" data-i="${esc(i)}">Yes, remove</button><button class="btn" data-act="back" data-i="${esc(i)}">Keep it</button>`;$('pb').querySelector('button').focus()}});
+$('panel').addEventListener('submit',e=>{e.preventDefault();({kf:useKey,rf:saveReview,sf:save})[e.target.id]?.()});
 addEventListener('keydown',e=>{if($('panel').hidden)return;if(e.key==='Escape')close();
   if(e.key==='Tab'){const a=[...$('panel').querySelectorAll('button,input,select,textarea,a')].filter(x=>!x.disabled),x=document.activeElement;if(e.shiftKey&&(x===a[0]||x===$('panel'))){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&x===a.at(-1)){e.preventDefault();a[0].focus()}}});
 

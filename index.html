@@ -183,8 +183,8 @@ form input[type=file]{padding:9px 12px;font:14px Inter,sans-serif}
   </section>
   <section id="v-year" hidden>
     <div class="head"><h2>Year in theatre</h2></div>
-    <div class="two"><div><h3>Shows by year</h3><div id="by-year"></div></div><div><h3>What you’ve watched</h3><div id="by-type"></div></div></div>
-    <div class="ov"><div class="head"><h2>Standing ovations</h2><span class="mono">Your perfect scores</span></div><div class="grid" id="ov"></div></div>
+    <div class="two"><div><h3>Shows by year</h3><div id="by-year"></div></div><div><h3>What I’ve watched</h3><div id="by-type"></div></div></div>
+    <div class="ov"><div class="head"><h2>Standing ovations</h2><span class="mono">My perfect scores</span></div><div class="grid" id="ov"></div></div>
   </section>
 </main>
 <footer><div class="wrap"><span>Personal archive · Reconstructed from Show-Score, Gmail &amp; Google Calendar.</span><span><a href="https://www.show-score.com/member/ludovica-5159">Show-Score profile</a> · <button class="link" id="owner" style="font-size:inherit;min-height:0">Owner sign-in</button></span></div></footer>
@@ -215,8 +215,8 @@ const enc=t=>{const b=new TextEncoder().encode(t);let o='';for(let i=0;i<b.lengt
 const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function gh(path,opt={},key=token){
   let r;try{r=await fetch(API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28'}})}
-  catch{throw Object.assign(new Error('GitHub could not be reached. Check your connection.'),{status:0})}
-  if(!r.ok)throw Object.assign(new Error({401:'GitHub did not accept your key. It may have expired; sign in again with a new one.',403:'Your key is not allowed to do this. It needs “Contents: Read and write” for this repository.',404:'GitHub cannot find the diary with this key. Check that the key covers this repository.',409:'Someone else saved at the same moment.'}[r.status]||'GitHub answered with error '+r.status+'.'),{status:r.status});
+  catch{throw Object.assign(new Error('GitHub could not be reached. Check my connection.'),{status:0})}
+  if(!r.ok)throw Object.assign(new Error({401:'GitHub did not accept my key. It may have expired; sign in again with a new one.',403:'My key is not allowed to do this. It needs “Contents: Read and write” for this repository.',404:'GitHub cannot find the diary with this key. Check that the key covers this repository.',409:'Someone else saved at the same moment.'}[r.status]||'GitHub answered with error '+r.status+'.'),{status:r.status});
   return r.json();
 }
 async function pull(key){const f=await gh('/contents/shows.json?ref='+REPO.branch,{},key);return {sha:f.sha,list:JSON.parse(dec(f.content))}}
@@ -295,7 +295,7 @@ function form(id,vals){
   const s=vals||shows.find(x=>x.id===id)||{title:'',date:today(),type:'Play',venue:'',score:null,review:''};
   const types=TYPES.includes(s.type)?TYPES:[...TYPES,s.type];
   openForm={id:id||null,busy:false};
-  show(bar(id?'Edit performance':'Add a performance')+`<h2>${id?'Edit your memory.':'A new memory.'}</h2>
+  show(bar(id?'Edit performance':'Add a performance')+`<h2>${id?'Edit my memory.':'A new memory.'}</h2>
   <form id="sf" novalidate><label>Title<input class="field" id="e-title" required value="${esc(s.title)}"></label>
   <div class="pair"><label>Date<input class="field" id="e-date" type="date" required value="${esc(s.date)}"></label><label>Type<select class="field" id="e-type">${types.map(t=>`<option${t===s.type?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
   <label>Venue<input class="field" id="e-venue" value="${esc(s.venue)}"></label>
@@ -343,7 +343,7 @@ async function save(){
     render();
     if(openForm===me){lastFocus=id;close()}
     toast('Saved. The public site updates in a minute or two.');
-  }catch(e){me.busy=false;if(openForm===me){$('e-save').disabled=false;say('e-msg','Not saved: '+(e?.message||'something went wrong')+' Your text is still here, so you can try again.',1)}}
+  }catch(e){me.busy=false;if(openForm===me){$('e-save').disabled=false;say('e-msg','Not saved: '+(e?.message||'something went wrong')+' My text is still here, so try again.',1)}}
 }
 function reviewForm(id){
   const s=shows.find(x=>x.id===id);if(!s)return;openForm={id,busy:false};
@@ -357,17 +357,17 @@ async function saveReview(){
   if(score!==null&&!(Number.isInteger(score)&&score>=0&&score<=100))return say('r-msg','The score must be a whole number from 0 to 100.',1);
   me.busy=true;$('r-save').disabled=true;say('r-msg','Saving…');
   try{await commit('Review: '+(shows.find(s=>s.id===me.id)?.title||me.id),l=>l.map(s=>s.id===me.id?{...s,score,review}:s));render();if(openForm===me)details(me.id);toast('Review saved. The public site updates in a minute or two.')}
-  catch(e){me.busy=false;if(openForm===me){$('r-save').disabled=false;say('r-msg','Not saved: '+e.message+' Your text is still here, so you can try again.',1)}}
+  catch(e){me.busy=false;if(openForm===me){$('r-save').disabled=false;say('r-msg','Not saved: '+e.message+' My text is still here, so try again.',1)}}
 }
 async function remove(id,btn){
   btn.disabled=true;
-  try{await commit('Remove: '+(shows.find(s=>s.id===id)?.title||id),l=>l.filter(s=>s.id!==id));render();lastFocus=null;close();toast('Removed from your diary')}
+  try{await commit('Remove: '+(shows.find(s=>s.id===id)?.title||id),l=>l.filter(s=>s.id!==id));render();lastFocus=null;close();toast('Removed from my diary')}
   catch(e){btn.disabled=false;toast('Not removed: '+(e?.message||'something went wrong'))}
 }
 const owner=go=>token?go():signIn(go);
 function signIn(then){
   openForm={key:true,then};
-  show(bar('Owner sign-in')+`<h2>Edit your diary.</h2><p>Only Ludovica can add or change shows.</p><p>Paste your GitHub key to add, edit and remove shows from this browser. It stays in this browser and is sent only to GitHub. Don’t do this on a shared computer.</p>
+  show(bar('Owner sign-in')+`<h2>Edit my diary.</h2><p>Only Ludovica can add or change shows.</p><p>Paste my GitHub key to add, edit and remove shows from this browser. It stays in this browser and is sent only to GitHub. Don’t do this on a shared computer.</p>
   <form id="kf"><label>GitHub key<input class="field" id="k-key" type="password" autocomplete="off" required></label><p class="msg" id="k-msg" role="status"></p><div class="pbtns"><button class="btn red" id="k-go">Sign in</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`);
 }
 async function useKey(){

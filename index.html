@@ -205,6 +205,18 @@ h1{font-size:clamp(44px,6.6vw,90px);letter-spacing:-.05em}
  .logo{font-size:17px}
  header .btn{padding:0 5px;font-size:12px}
 }
+.credits{display:grid;grid-template-columns:minmax(72px,24%) 1fr;gap:10px 16px;line-height:1.45;margin:0}
+.credits dt{font:12px/1.7 var(--mono);color:var(--mute)}
+.credits dd{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:15px}
+.art{container-type:inline-size}
+.bill{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:var(--paper,#ffebbc);color:var(--ink,#792538);padding:7%;overflow:hidden}
+.bill:before{content:'';position:absolute;right:-28%;top:22%;width:82%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3cqw,0 0 0 6cqw var(--paper,#ffebbc),0 0 0 9cqw,0 0 0 12cqw var(--paper,#ffebbc),0 0 0 15cqw;opacity:.18}
+.bill>*{position:relative}
+.bill b{font:500 11cqw/.98 var(--serif);letter-spacing:-.05em;overflow-wrap:anywhere}
+.bill.long b{font-size:8cqw}
+.bill small{font:500 4.2cqw/1.22 var(--mono);text-transform:uppercase;letter-spacing:.035em}
+.bill small:first-child{border-top:1cqw solid;padding-top:4cqw}
+.t1{--paper:#24263e;--ink:#ffcea6}.t2{--paper:#f7d8d7;--ink:#752139}.t3{--paper:#17493f;--ink:#f7edb4}.t4{--paper:#84243b;--ink:#ffe6d3}
 </style>
 </head>
 <body>
@@ -221,7 +233,7 @@ h1{font-size:clamp(44px,6.6vw,90px);letter-spacing:-.05em}
   <section id="v-archive">
     <div class="head"><h2>All shows</h2><span class="mono" id="range"></span></div>
     <div class="tools">
-      <div class="search"><svg width="16" height="16" fill="none" stroke="#333" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg><input class="field" id="q" type="search" aria-label="Search shows" placeholder="Search a show, theatre, review…"></div>
+      <div class="search"><svg width="16" height="16" fill="none" stroke="#333" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg><input class="field" id="q" type="search" aria-label="Search shows" placeholder="Search shows, people, theatres…"></div>
       <select class="field" id="f-type" aria-label="Show type"></select>
       <select class="field" id="f-rate" aria-label="Rating"><option value="">All ratings</option><option value="any">With rating</option><option value="100">100 / 100</option></select>
       <select class="field" id="f-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="top">Highest rated</option><option value="az">Title A–Z</option></select>
@@ -281,8 +293,8 @@ async function commit(message,change){
     catch(e){if(e.status!==409||n>2)throw e}
   }
 }
-const picSrc=s=>/^img\/[\w-]+\.jpg$/.test(s.img||'')?(fresh[s.img]||s.img):'';
-const art=s=>{const p=picSrc(s);return `<span class="art">${p?`<img loading="lazy" class="${/^img\/s\d{3}\.jpg$/.test(p)?'full':''}" src="${esc(p)}" alt="${esc(s.title)}">`:`<span class="ph"><b>${esc(s.title)}</b><i>${esc(s.type)}</i></span>`}</span>`};
+const picSrc=s=>/^(?:img\/[\w-]+|poster-\d+)\.jpg$/.test(s.img||'')?(fresh[s.img]||s.img):'';
+const art=s=>{const p=picSrc(s);return `<span class="art">${p?`<img loading="lazy" class="${/^img\/s\d{3}\.jpg$/.test(p)?'full':''}" src="${esc(p)}" alt="${esc(s.title)}">`:`<span class="bill t${Number(s.id.slice(1))%5||0} ${s.title.length>22||s.title.split(" ").some(w=>w.length>10)?"long":""}"><small>${esc(s.type)} · ${esc(s.date.slice(0,4))}</small><b>${esc(s.title)}</b><small>${esc(s.venue.split(" (")[0])}</small></span>`}</span>`};
 const links=s=>(Array.isArray(s.links)?s.links:[]).filter(l=>/^https?:\/\//.test(l?.url||''));
 const PROG='Digital program',ARCH='Production archive';
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
@@ -307,7 +319,7 @@ function render(){
   $('years').innerHTML=[['','All years',shows.length],...ys.map(y=>[y,y,yrs[y]])].map(([v,t,n])=>`<button data-y="${v}" aria-pressed="${f.year===v}">${t}<small>${n}</small></button>`).join('');
   $('g').setAttribute('aria-pressed',f.view==='grid'); $('l').setAttribute('aria-pressed',f.view==='list');
   const q=f.q.trim().toLowerCase();
-  const out=shows.filter(s=>(!f.year||s.date.startsWith(f.year))&&(!f.type||s.type===f.type)&&(!f.rate||(f.rate==='any'?has(s):s.score===100))&&(!q||`${s.title} ${s.venue} ${s.type} ${s.review||''} ${s.note||''}`.toLowerCase().includes(q)))
+  const out=shows.filter(s=>(!f.year||s.date.startsWith(f.year))&&(!f.type||s.type===f.type)&&(!f.rate||(f.rate==='any'?has(s):s.score===100))&&(!q||`${s.title} ${s.venue} ${s.type} ${s.review||''} ${s.note||''} ${(s.credits||[]).join(' ')}`.toLowerCase().includes(q)))
     .sort({new:newest,old:(a,b)=>-newest(a,b),top:(a,b)=>(b.score??-1)-(a.score??-1)||newest(a,b),az:(a,b)=>a.title.localeCompare(b.title)||newest(a,b)}[f.sort]);
   $('count').textContent=`${out.length} show${out.length===1?'':'s'}`;
   $('shows').innerHTML=out.length?`<div class="${f.view}">${out.map(f.view==='grid'?card:row).join('')}</div>`:'<div class="empty">No shows match. Try a different search or reset the filters.</div>';
@@ -336,10 +348,16 @@ function close(){
   if(lastFocus)document.querySelector(`main section:not([hidden]) [data-id="${CSS.escape(lastFocus)}"]`)?.focus();
 }
 const bar=t=>`<div class="ptop"><span>${t}</span><button class="x" data-act="close" aria-label="Close">×</button></div>`;
+const roles=s=>['Director',s.type==='Opera'?'Music & text':['s000','s029','s033','s094'].includes(s.id)?'Choreography':s.type==='Ballet'?'Music':'Writer','Cast',/\(venue\)$/.test(s.credits?.[3]||'')?'Venue':/\(presenter\)$/.test(s.credits?.[3]||'')?'Presenter':'Company'];
+function creditBlock(s){
+ if(!Array.isArray(s.credits)||!s.credits.some(Boolean))return '';
+ return '<div class="sec"><h3>Credits</h3><dl class="credits">'+roles(s).map((label,i)=>s.credits[i]?'<dt>'+label+'</dt><dd>'+esc(s.credits[i].replace(/ \((venue|presenter)\)$/,''))+'</dd>':'').join('')+'</dl></div>';
+}
 function details(id){
   const s=shows.find(x=>x.id===id); if(!s)return;
   openForm=null;
   show(bar('My theatre diary')+`<div class="top">${art(s)}<div><div class="kind">${esc(s.type)}</div><h2>${esc(s.title)}</h2><p>${esc(s.venue)}</p><p>${fmt(s.date)}</p>${has(s)?`<div class="big">${s.score} <small>/ 100 · my score</small></div>`:''}</div></div>`
+   +creditBlock(s)
    +(s.review?`<div class="sec"><h3>My review</h3><p class="rev">${esc(s.review)}</p></div>`:'')
    +`<div class="sec notes"><h3>Production</h3>${String(s.note||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${allLinks(s).map(l=>l.none?`<div class="lk none"><span>${esc(l.label)}</span><span>Not found yet</span></div>`:`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span><span>${l.find?'Search':esc(host(l.url))} ↗</span></a>`).join('')}</div>`
    +`<div class="pbtns" id="pb"><button class="btn red" data-act="review" data-i="${esc(id)}">${s.review||has(s)?'Edit review':'+ Add review'}</button><button class="btn" data-act="edit" data-i="${esc(id)}">Edit details</button><button class="btn" data-act="ask" data-i="${esc(id)}">Remove</button></div>`);
@@ -354,6 +372,7 @@ function form(id,vals){
   <label>Venue<input class="field" id="e-venue" value="${esc(s.venue)}"></label>
   <label>Score (0–100, optional)<input class="field" id="e-score" type="number" min="0" max="100" step="1" value="${s.score??''}"></label>
   <label>Review or notes<textarea class="field" id="e-review" rows="5">${esc(s.review)}</textarea></label>
+  ${['Director','Writer / music / choreography','Cast','Company or presenter'].map((label,i)=>`<label>${label}<textarea class="field" rows="2" id="credit-${i}">${esc(s.credits?.[i])}</textarea></label>`).join('')}
   <label>Production notes (optional)<textarea class="field" id="e-note" rows="3">${esc(s.note)}</textarea></label>
   <label>Digital program link (optional)<input class="field" id="e-prog" type="url" placeholder="https://…" value="${esc(links(s).find(l=>l.label===PROG)?.url)}"></label>
   <label>Production archive link (optional)<input class="field" id="e-arch" type="url" placeholder="https://…" value="${esc(links(s).find(l=>l.label===ARCH)?.url)}"></label>
@@ -362,7 +381,7 @@ function form(id,vals){
   <div class="pbtns"><button class="btn red" id="e-save">Save show</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>`);
 }
 const say=(id,t,bad)=>{const e=$(id);if(e){e.textContent=t;e.classList.toggle('bad',!!bad)}};
-const plain=s=>{const o={};for(const k of ['title','type','venue','date','score','review','img','note'])o[k]=s[k]??(k==='score'?null:'');o.links=links(s).map(l=>({label:String(l.label||'Link'),url:l.url}));return o};
+const plain=s=>{const o={};for(const k of ['title','type','venue','date','score','review','img','note'])o[k]=s[k]??(k==='score'?null:'');o.credits=[0,1,2,3].map(i=>$(`credit-${i}`).value.trim());o.links=links(s).map(l=>({label:String(l.label||'Link'),url:l.url}));return o};
 const linkText=s=>links(s).map(l=>`${l.label}: ${l.url}`).join('\n');
 const urlOf=(id,name)=>{const v=$(id).value.trim();if(v&&!/^https?:\/\/\S+\.\S+$/.test(v))throw new Error(`The ${name} link should start with https://`);return v};
 
@@ -430,7 +449,7 @@ async function useKey(){
 }
 function csv(){
   const c=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
-  const t='\ufeff'+[['Title','Date','Type','Venue','Score','Review','Notes','Links'],...[...shows].sort(newest).map(s=>[s.title,s.date,s.type,s.venue,s.score,s.review,s.note,linkText(s)])].map(r=>r.map(c).join(',')).join('\r\n');
+  const t='\ufeff'+[['Title','Date','Type','Venue','Score','Review','Notes','Links','Director','Writer / music / choreography','Cast','Company or presenter'],...[...shows].sort(newest).map(s=>[s.title,s.date,s.type,s.venue,s.score,s.review,s.note,linkText(s),...(s.credits||["","","",""])])].map(r=>r.map(c).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='theatre-diary.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 
